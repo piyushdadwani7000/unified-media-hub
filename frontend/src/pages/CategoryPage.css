@@ -1,0 +1,41 @@
+/* CategoryPage.css */
+.category {
+  max-width: 1400px;
+  margin: 40px auto 80px auto;
+  padding: 0 40px;
+}
+
+.category__header {
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.category__title {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.category__subtitle {
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.category__loading {
+  display: flex;
+  justify-content: center;
+  padding: 80px 0;
+  color: var(--text-soft);
+  font-size: 18px;
+}
+
+.category__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 32px;
+}

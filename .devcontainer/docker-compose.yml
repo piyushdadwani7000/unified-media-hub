@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    volumes:
+      # Maps the repo to /workspaces/unified-media-hub
+      - ..:/workspaces/unified-media-hub:cached
+    
+    # Keeps the container running
+    command: /bin/sh -c "while sleep 1000; do :; done"
+    
+    # Use the DB's network namespace so localhost routes to the DB for C++
+    network_mode: service:db
+
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: fluid_curator
+    volumes:
+      - db-data:/var/lib/mysql
+      # Automatically initialize the database with your schema on container creation
+      - ../sql/schema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  db-data:

@@ -34,16 +34,15 @@ fluid-curator/
    - Download: https://dev.mysql.com/downloads/installer/
    - During install, set root password (you'll use it in `MediaRepository.h`)
 
-2. **MySQL Connector/C++ 8.x**
-   - Download: https://dev.mysql.com/downloads/connector/cpp/
-   - Install to default path OR use vcpkg:
-     ```
-     git clone https://github.com/microsoft/vcpkg C:\vcpkg
-     C:\vcpkg\bootstrap-vcpkg.bat
-     C:\vcpkg\vcpkg install mysql-connector-cpp:x64-windows
-     C:\vcpkg\vcpkg install boost:x64-windows
-     C:\vcpkg\vcpkg install crow:x64-windows
-     ```
+2. **C++ Dependencies (vcpkg)**
+   Run these exact commands in PowerShell to install the required libraries (`mysql-connector-cpp`, `boost`, `crow`). *(Building may take a few minutes)*:
+   ```powershell
+   git clone https://github.com/microsoft/vcpkg C:\vcpkg
+   C:\vcpkg\bootstrap-vcpkg.bat
+   C:\vcpkg\vcpkg install mysql-connector-cpp:x64-windows
+   C:\vcpkg\vcpkg install boost:x64-windows
+   C:\vcpkg\vcpkg install crow:x64-windows
+   ```
 
 3. **CMake** — https://cmake.org/download/
 
@@ -113,35 +112,35 @@ std::string password = "password";   // <-- change to your MySQL root password
 
 ## STEP 5 — Build the C++ Backend
 
-### Option A: VS Code (with CMake Tools extension)
+### Option A: Command Line (Recommended)
+
+After a successful library installation, build the server:
+
+```bash
+cd backend
+mkdir build && cd build
+cmake .. -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
+cmake --build . --config Debug
+```
+
+Run the generated binary:
+- Windows:   `.\Debug\fluid_curator_server.exe`
+- Linux/Mac: `./fluid_curator_server`
+
+### Option B: VS Code (with CMake Tools extension)
 
 1. Install extensions: **CMake Tools** + **C/C++** from Microsoft
 2. Open the `backend/` folder in VS Code
-3. Press `Ctrl+Shift+P` → "CMake: Configure"
-4. Press `Ctrl+Shift+P` → "CMake: Build"
-5. Run the generated binary:
-   - Linux/Mac: `./build/fluid_curator_server`
-   - Windows:   `.\build\Debug\fluid_curator_server.exe`
+3. Press `Ctrl+Shift+P` → type "CMake: Configure" and press Enter
+4. Press `Ctrl+Shift+P` → type "CMake: Build" and press Enter
+5. Run the generated binary (`.\build\Debug\fluid_curator_server.exe` on Windows).
 
-### Option B: Visual Studio 2022
+### Option C: Visual Studio 2022
 
 1. Open Visual Studio → "Open a local folder" → select `backend/`
 2. Visual Studio auto-detects CMakeLists.txt
 3. Set startup item to `fluid_curator_server.exe`
 4. Build → Run (F5)
-
-### Option C: Command Line
-
-```bash
-cd backend
-mkdir build && cd build
-cmake ..                            # Linux/macOS
-# or on Windows with vcpkg:
-# cmake .. -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
-cmake --build . --config Release
-./fluid_curator_server              # Linux/macOS
-.\Release\fluid_curator_server.exe  # Windows
-```
 
 You should see:
 ```

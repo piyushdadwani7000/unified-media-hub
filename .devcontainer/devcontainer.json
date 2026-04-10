@@ -1,0 +1,30 @@
+{
+  "name": "Fluid Curator Codespace",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/unified-media-hub",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  },
+
+  "forwardPorts": [3000, 8080],
+  "portsAttributes": {
+    "3000": {
+      "label": "React Frontend",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "C++ Backend",
+      "onAutoForward": "notify"
+    }
+  },
+
+  "postCreateCommand": "curl -L https://github.com/CrowCpp/Crow/releases/download/v1.0+5/crow_all.h -o backend/include/crow_all.h"
+}
