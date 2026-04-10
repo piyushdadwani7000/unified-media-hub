@@ -5,6 +5,11 @@
 //  DERIVED CLASS: Game
 //  Demonstrates: Inheritance, Polymorphism
 // ──────────────────────────────────────────────
+// ---------------------------------------------------------
+// PRESENTATION CONCEPT 2: Inheritance
+// The Game class inherits all base properties from Media,
+// while expanding it with its own unique data members.
+// ---------------------------------------------------------
 class Game : public Media {
 private:
     std::string platform;
@@ -35,7 +40,11 @@ public:
           genre(genre), minRAM(minRAM), minStorage(minStorage),
           recRAM(recRAM), recStorage(recStorage) {}
 
-    // Overriding displayDetails (Polymorphism)
+    // ---------------------------------------------------------
+    // PRESENTATION CONCEPT 4: Overriding
+    // This derived class overrides the pure virtual logic from
+    // the parent class to strictly format Game-specific details.
+    // ---------------------------------------------------------
     void displayDetails() const override {
         std::cout << "[GAME] " << title << "\n"
                   << "  Platform : " << platform   << "\n"

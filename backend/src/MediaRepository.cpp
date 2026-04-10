@@ -3,6 +3,11 @@
 #include <iostream>
 
 MediaRepository::MediaRepository(const DBConfig& config) : cfg(config) {
+    // ---------------------------------------------------------
+    // PRESENTATION CONCEPT 6: DBMS connection to the front end
+    // Initializing the MySQL standard driver and establishing
+    // a secure TCP connection to the backend database.
+    // ---------------------------------------------------------
     try {
         driver = sql::mysql::get_mysql_driver_instance();
         conn.reset(driver->connect(cfg.host, cfg.user, cfg.password));
@@ -68,6 +73,12 @@ std::shared_ptr<Media> MediaRepository::buildMediaFromRow(sql::ResultSet* rs) {
 }
 
 // ─── Mega JOIN query — fetches all types in a single pass ───────────────────
+// ---------------------------------------------------------
+// PRESENTATION CONCEPT 1: DML (Data Manipulation Language)
+// PRESENTATION CONCEPT 4: Use of Joins
+// We use LEFT JOIN to combine the base MEDIA table with
+// GAME, TVSHOW, MOVIE, and PODCAST tables sequentially.
+// ---------------------------------------------------------
 std::vector<std::shared_ptr<Media>> MediaRepository::getAllMedia() {
     const std::string sql = R"(
         SELECT

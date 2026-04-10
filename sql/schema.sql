@@ -8,6 +8,8 @@ CREATE DATABASE fluid_curator;
 USE fluid_curator;
 
 -- ─────────────────────────────────────────────
+--  PRESENTATION CONCEPT 1: DDL Commands
+--  PRESENTATION CONCEPT 3: Constraints (PRIMARY KEY, ENUM, NOT NULL)
 --  CORE MEDIA TABLE (Parent)
 -- ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS MEDIA (
@@ -24,6 +26,7 @@ CREATE TABLE IF NOT EXISTS MEDIA (
 );
 
 -- ─────────────────────────────────────────────
+--  PRESENTATION CONCEPT 2: Table Relationships (One-to-One / Inheritance)
 --  CHILD TABLES
 -- ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS MOVIE (
@@ -100,7 +103,9 @@ CREATE TABLE IF NOT EXISTS EDITORIALREVIEW (
 );
 
 -- ─────────────────────────────────────────────
+--  PRESENTATION CONCEPT 5: Stored Function
 --  STORED FUNCTION: CalculateAvgScore
+--  Calculates out of 10 score dynamically.
 -- ─────────────────────────────────────────────
 DELIMITER $$
 DROP FUNCTION IF EXISTS CalculateAvgScore$$
@@ -119,7 +124,9 @@ END$$
 DELIMITER ;
 
 -- ─────────────────────────────────────────────
+--  PRESENTATION CONCEPT 5: Stored Procedure
 --  STORED PROCEDURE: AddMediaEntry
+--  Safely inserts into parent and child tables.
 -- ─────────────────────────────────────────────
 DELIMITER $$
 DROP PROCEDURE IF EXISTS AddMediaEntry$$
@@ -184,7 +191,8 @@ END$$
 DELIMITER ;
 
 -- ─────────────────────────────────────────────
---  SEED DATA
+--  PRESENTATION CONCEPT 1: DML Commands
+--  SEED DATA (INSERT Statements)
 -- ─────────────────────────────────────────────
 INSERT INTO MEDIA (Title, ReleaseDate, AgeRating, MediaType, Synopsis, PosterURL, Pros, Cons) VALUES
 ('Elden Ring',           '2022-02-25', 'M',   'GAME',    'An open-world action RPG forged by FromSoftware and George R.R. Martin.', 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg', 'Breathtaking world design | Deep interconnected lore | Boss variety', 'Can feel overwhelming early on | Minor performance stutters'),

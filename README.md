@@ -26,183 +26,100 @@ fluid-curator/
 
 ---
 
-## STEP 1 — Install Prerequisites
+## Running the Application
 
-### Windows (recommended: Visual Studio 2022 or VS Code + MSVC)
-
-1. **MySQL Server 8.x**
-   - Download: https://dev.mysql.com/downloads/installer/
-   - During install, set root password (you'll use it in `MediaRepository.h`)
-
-2. **C++ Dependencies (vcpkg)**
-   Run these exact commands in PowerShell to install the required libraries (`mysql-connector-cpp`, `boost`, `crow`). *(Building may take a few minutes)*:
-   ```powershell
-   git clone https://github.com/microsoft/vcpkg C:\vcpkg
-   C:\vcpkg\bootstrap-vcpkg.bat
-   C:\vcpkg\vcpkg install mysql-connector-cpp:x64-windows
-   C:\vcpkg\vcpkg install boost:x64-windows
-   C:\vcpkg\vcpkg install crow:x64-windows
-   ```
-
-3. **CMake** — https://cmake.org/download/
-
-4. **Node.js 18+** — https://nodejs.org/
-
-### Linux (Ubuntu/Debian)
-
-```bash
-sudo apt update
-sudo apt install -y mysql-server mysql-client
-sudo apt install -y libmysqlcppconn-dev
-sudo apt install -y cmake build-essential libboost-all-dev
-sudo apt install -y nodejs npm
-```
-
-### macOS
-
-```bash
-brew install mysql mysql-connector-c++ cmake boost node
-```
-
----
-
-## STEP 2 — Set Up the Database
-
-```bash
-# Start MySQL
-# Windows: MySQL is running as a service after install
-# Linux:   sudo systemctl start mysql
-# macOS:   brew services start mysql
-
-# Log in and run the schema
-mysql -u root -p < sql/schema.sql
-
-# Verify it worked
-mysql -u root -p -e "USE fluid_curator; SELECT Title, MediaType FROM MEDIA;"
-```
-
----
-
-## STEP 3 — Download Crow (single header)
-
-Crow is a single-header C++ micro-framework. Download `crow_all.h` and put it in `backend/`:
-
-```bash
-# Linux/macOS
-curl -L https://github.com/CrowCpp/Crow/releases/download/v1.0+5/crow_all.h \
-     -o backend/crow_all.h
-
-# Windows (PowerShell)
-Invoke-WebRequest `
-  -Uri "https://github.com/CrowCpp/Crow/releases/download/v1.0+5/crow_all.h" `
-  -OutFile "backend\crow_all.h"
-```
-
----
-
-## STEP 4 — Configure Your DB Password
-
-Open `backend/include/MediaRepository.h` and change:
-
-```cpp
-std::string password = "password";   // <-- change to your MySQL root password
-```
-
----
-
-## STEP 5 — Build the C++ Backend
-
-### Option A: Command Line (Recommended)
-
-After a successful library installation, build the server:
-
+### 1. Run the C++ Backend
 ```bash
 cd backend
-mkdir build && cd build
-cmake .. -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
-cmake --build . --config Debug
+.\build\Release\fluid_curator_server.exe
 ```
 
-Run the generated binary:
-- Windows:   `.\Debug\fluid_curator_server.exe`
-- Linux/Mac: `./fluid_curator_server`
-
-### Option B: VS Code (with CMake Tools extension)
-
-1. Install extensions: **CMake Tools** + **C/C++** from Microsoft
-2. Open the `backend/` folder in VS Code
-3. Press `Ctrl+Shift+P` → type "CMake: Configure" and press Enter
-4. Press `Ctrl+Shift+P` → type "CMake: Build" and press Enter
-5. Run the generated binary (`.\build\Debug\fluid_curator_server.exe` on Windows).
-
-### Option C: Visual Studio 2022
-
-1. Open Visual Studio → "Open a local folder" → select `backend/`
-2. Visual Studio auto-detects CMakeLists.txt
-3. Set startup item to `fluid_curator_server.exe`
-4. Build → Run (F5)
-
-You should see:
-```
-[DB] Connected to MySQL: fluid_curator
-[Server] The Fluid Curator backend running on :8080
-```
-
----
-
-## STEP 6 — Run the React Frontend
-
+### 2. Run the React Frontend
+*(Open a new terminal window)*
 ```bash
 cd frontend
-npm install
 npm start
 ```
 
-React dev server opens at **http://localhost:3000**
-
-The `"proxy": "http://localhost:8080"` in package.json forwards `/api/*`
-requests to your C++ server automatically.
+The React app will automatically open in your browser at **http://localhost:3000**. The proxy is already configured to route API calls to your C++ server on port 8080!
 
 ---
 
-## STEP 7 — Test the API Manually
+## OOP Concepts Demonstration Guide
 
-```bash
-curl http://localhost:8080/api/health
-curl http://localhost:8080/api/media
-curl http://localhost:8080/api/media/1
-curl http://localhost:8080/api/media/type/GAME
-curl http://localhost:8080/api/media/type/MOVIE
-```
+
+
+### 1. Polymorphism
+- The application processes all Database objects uniformly without knowing their specific types upon database query. 
+- **Where:** `backend/include/Media.h` (Lines ~42+).
+- **Example:** We defined `virtual std::string getType() const = 0;` inside the parent class, forcing every unique media class child to self-declare its type organically.
+
+### 2. Inheritance
+- The application strips all duplicate field definitions (like Title, ReleaseDate) into a parent `Media` base. Custom fields exist inside specialized children.
+- **Where:** `backend/include/Game.h` (Line 8+).
+- **Example:** `class Game : public Media` shows explicit inheritance where the specific `Game` class takes the Parent `Media` class blueprint and expands it with local parameters like `minRAM` and `platform`.
+
+### 3. Overloading
+- The system gracefully handles multiple initializations and custom sorting algorithms dynamically.
+- **Where:** `backend/include/Media.h` (Lines ~25+ and ~50+).
+- **Function Overloading:** You built explicit `Media(...)` constructors that handle different parameters depending on what query logic is calling it.
+- **Operator Overloading:** You successfully overloaded the greater-than bracket `bool operator>(const Media& other) const` giving C++ the native ability to compare Media popularity generically across completely different media types.
+
+### 4. Overriding
+- The polymorphic children must dictate how they actually act. Here we force a child context over a generic Parent frame.
+- **Where:** `backend/include/Game.h` (Lines ~38+).
+- **Example:** You use the `override` keyword on `void displayDetails() const override { ... }` so that if someone runs the parent function `Media.displayDetails()`, it dynamically intercepts and runs the specific `[GAME]` terminal print formatter instead.
 
 ---
 
-## Troubleshooting
+## DBMS Concepts Demonstration Guide
 
-| Problem | Fix |
-|---------|-----|
-| `Access denied for user 'root'` | Wrong password in `MediaRepository.h` |
-| `crow_all.h not found` | Download it (Step 3) and place in `backend/` |
-| `mysqlcppconn not found` | Install connector (Step 1) or check vcpkg path in CMakeLists.txt |
-| React shows "Backend Unreachable" | Start the C++ server first on port 8080 |
-| CMake can't find Boost | `sudo apt install libboost-all-dev` or vcpkg install boost |
-| Port 8080 already in use | Change `app.port(8080)` in `main.cpp` to 8081, update `api.js` |
 
----
 
-## OOP Requirements Checklist (for your panel)
+### 1. DDL and DML Commands
+- **DDL (Data Definition Language)**: Used for defining the entire architecture. 
+  - **Where:** Located in `sql/schema.sql`. 
+  - **Example:** `CREATE TABLE IF NOT EXISTS MEDIA ( MediaID INT AUTO_INCREMENT PRIMARY KEY ... )` dropping and recreating schemas cleanly.
+- **DML (Data Manipulation Language)**: Used for querying and populating the database.
+  - **Where:** Used heavily in `backend/src/MediaRepository.cpp` (SQL `SELECT` statement mapping) and `sql/schema.sql` (Seed data `INSERT INTO` around line 184).
+  - **Example:** `INSERT INTO MEDIA (Title, ReleaseDate, ...) VALUES ('Elden Ring', '2022-02-25', ...)`
 
-| Requirement | Where |
-|-------------|-------|
-| Base class | `Media.h` |
-| Inheritance | `Game.h`, `Movie.h`, `TVShow.h` (all inherit `Media`) |
-| Virtual function | `displayDetails()` in `Media.h` |
-| Overriding | Each derived class overrides `displayDetails()` |
-| Constructor overloading | `Media` has 3 constructors |
-| Operator overloading | `operator>` in `Media.h` compares by avgScore |
-| Stored Procedure | `AddMediaEntry` in `schema.sql` |
-| Stored Function | `CalculateAvgScore(MediaID)` in `schema.sql` |
-| INNER JOIN | `getAllMedia()` in `MediaRepository.cpp` |
-| Foreign Keys | `EXTERNALRATING`, `EDITORIALREVIEW` → `MEDIA` |
-| REST API | `main.cpp` (Crow routes) |
-| React Frontend | `frontend/src/` |
+### 2. Relation Between Two Tables
+- We implemented both a **One-to-One** relationship between the parent `MEDIA` table and its polymorphic specialized child tables (`GAME`, `MOVIE`), and a **One-to-Many** relationship from `MEDIA` to `EXTERNALRATING`.
+- **Where:** `sql/schema.sql`
+- **Example:** The `MOVIE` table defines `MediaID INT PRIMARY KEY` and enforces relational linkage using `FOREIGN KEY (MediaID) REFERENCES MEDIA(MediaID) ON DELETE CASCADE`.
+
+### 3. Constraints
+- The schema enforces strict logic to maintain data integrity.
+- **Where:** `sql/schema.sql` throughout all table creations.
+- **Examples Implemented:** 
+  - `PRIMARY KEY` (Ensures unique indexing on `MediaID`).
+  - `NOT NULL` (Enforces that core fields like `Title` or `ReleaseDate` cannot be empty).
+  - `ENUM('MOVIE','TVSHOW','GAME','PODCAST')` (Prevents bad inputs, forcing `MediaType` to string literals).
+  - `UNIQUE KEY uq_media_source (MediaID, Source)` (Prevents duplicate review sources from the same publication).
+
+### 4. Use of Joins
+- Real-world database APIs must aggregate data. We use massive `LEFT JOIN` operations to cleanly combine the base `MEDIA` records with all possible subtype definitions dynamically.
+- **Where:** `backend/src/MediaRepository.cpp` inside `MediaRepository::getAllMedia()`.
+- **Example:** 
+  ```sql
+  SELECT m.MediaID, m.Title, m.CreatedAt, g.Platform, t.Seasons
+  FROM MEDIA m
+  LEFT JOIN GAME g ON m.MediaID = g.MediaID
+  LEFT JOIN TVSHOW t ON m.MediaID = t.MediaID
+  LEFT JOIN MOVIE mo ON m.MediaID = mo.MediaID
+  ```
+
+### 5. Create a Function or Procedure
+- The database is intelligent and performs processing natively via Routines.
+- **Where:** `sql/schema.sql`
+- **Stored Function Example:** `CalculateAvgScore(p_MediaID INT)` reads aggregate math, doing `AVG((Score / MaxScore) * 10.0)` from `EXTERNALRATING` to convert varying review scales securely into a strict 10.0 scale natively in the database.
+- **Stored Procedure Example:** `AddMediaEntry` uses a `START TRANSACTION`, inserts the base media row, fetches the `LAST_INSERT_ID()`, handles an intricate `CASE` statement, and seamlessly maps the new ID sequentially into the specific child tables.
+
+### 6. DBMS Connection to the Frontend
+- The Database is securely isolated behind the C++ Server logic, feeding the React Client.
+- **How the Pipeline Works:**
+  1. The User's browser natively calls `fetch('/api/media')` from React.
+  2. The modern C++ Crow API server intercepts `/api/media` and spins up the **Oracle MySQL C++ Connector** (`sql::mysql::MySQL_Driver`).
+  3. The C++ Backend queries MySQL, rips out the structured Table rows, and instantiates C++ OOP classes (`std::make_shared<Game>`).
+  4. The C++ `JsonSerializer` converts those memory objects into dynamic JSON arrays, securely streaming them back visually to the Frontend React client!

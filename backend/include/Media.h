@@ -20,7 +20,10 @@ protected:
     double      avgScore;
 
 public:
-    // Constructor Overloading (OOP Requirement)
+    // ---------------------------------------------------------
+    // PRESENTATION CONCEPT 3: Overloading (Constructor)
+    // Multiple constructors exist depending on the data available.
+    // ---------------------------------------------------------
     explicit Media(const std::string& title)
         : mediaID(0), title(title), ageRating("NR"), avgScore(0.0) {}
 
@@ -40,8 +43,13 @@ public:
 
     virtual ~Media() = default;
 
-    // Pure virtual — forces subclasses to implement (Polymorphism)
+    // ---------------------------------------------------------
+    // PRESENTATION CONCEPT 1: Polymorphism
+    // Pure virtual function makes this an Abstract Class. Child
+    // classes MUST determine and return their specific type natively.
+    // ---------------------------------------------------------
     virtual std::string getType() const = 0;
+
     virtual void displayDetails() const {
         std::cout << "[Media] " << title
                   << " (" << releaseDate << ") | "
@@ -49,7 +57,11 @@ public:
                   << std::fixed << std::setprecision(1) << avgScore << "\n";
     }
 
-    // Operator Overloading: compare by avgScore (OOP Requirement)
+    // ---------------------------------------------------------
+    // PRESENTATION CONCEPT 3: Overloading (Operator)
+    // Overloaded the '>' operator so we can natively sort Media
+    // objects perfectly by their average score globally.
+    // ---------------------------------------------------------
     bool operator>(const Media& other) const {
         return this->avgScore > other.avgScore;
     }
