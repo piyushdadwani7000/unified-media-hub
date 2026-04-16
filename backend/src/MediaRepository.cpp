@@ -9,6 +9,10 @@ MediaRepository::MediaRepository(const DBConfig& config) : cfg(config) {
     // a secure TCP connection to the backend database.
     // ---------------------------------------------------------
     try {
+        // ---------------------------------------------------------
+        // PRESENTATION CONCEPT: C++ AS A CONNECTOR
+        // We use sql::mysql::MySQL_Driver to broker the TCP connection
+        // ---------------------------------------------------------
         driver = sql::mysql::get_mysql_driver_instance();
         conn.reset(driver->connect(cfg.host, cfg.user, cfg.password));
         conn->setSchema(cfg.database);
@@ -125,8 +129,19 @@ std::vector<std::shared_ptr<Media>> MediaRepository::getAllMedia() {
 
     std::vector<std::shared_ptr<Media>> results;
     try {
+        // ---------------------------------------------------------
+        // PRESENTATION CONCEPT: CREATE CURSOR FOR THE DATABASE
+        // stmt serves as our statement (cursor) handle
+        // ---------------------------------------------------------
         std::unique_ptr<sql::Statement> stmt(conn->createStatement());
+        
+        // ---------------------------------------------------------
+        // PRESENTATION CONCEPT: EXECUTE SQL QUERIES
+        // executeQuery runs our DML string actively on the database
+        // ---------------------------------------------------------
         std::unique_ptr<sql::ResultSet> rs(stmt->executeQuery(sql));
+        
+        // rs->next() moves the cursor through the result rows one by one
         while (rs->next()) {
             results.push_back(buildMediaFromRow(rs.get()));
         }
@@ -167,9 +182,14 @@ std::shared_ptr<Media> MediaRepository::getMediaByID(int id) {
     )";
 
     try {
+        // PRESENTATION CONCEPT: CREATE CURSOR FOR THE DATABASE (Prepared Statement)
         std::unique_ptr<sql::PreparedStatement> pstmt(conn->prepareStatement(sql));
         pstmt->setInt(1, id);
+        
+        // PRESENTATION CONCEPT: EXECUTE SQL QUERIES
         std::unique_ptr<sql::ResultSet> rs(pstmt->executeQuery());
+        
+        // rs->next() uses the cursor to fetch the row
         if (rs->next()) return buildMediaFromRow(rs.get());
     } catch (sql::SQLException& e) {
         std::cerr << "[DB] getMediaByID error: " << e.what() << "\n";

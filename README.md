@@ -116,10 +116,14 @@ The React app will automatically open in your browser at **http://localhost:3000
 - **Stored Function Example:** `CalculateAvgScore(p_MediaID INT)` reads aggregate math, doing `AVG((Score / MaxScore) * 10.0)` from `EXTERNALRATING` to convert varying review scales securely into a strict 10.0 scale natively in the database.
 - **Stored Procedure Example:** `AddMediaEntry` uses a `START TRANSACTION`, inserts the base media row, fetches the `LAST_INSERT_ID()`, handles an intricate `CASE` statement, and seamlessly maps the new ID sequentially into the specific child tables.
 
-### 6. DBMS Connection to the Frontend
+### 6. Backend Connectivity & Core DB Operations
 - The Database is securely isolated behind the C++ Server logic, feeding the React Client.
+- **Where:** Implemented heavily within `backend/src/MediaRepository.cpp` (see the `MediaRepository` constructor for the connector, and methods like `getAllMedia()` for cursors and queries).
 - **How the Pipeline Works:**
   1. The User's browser natively calls `fetch('/api/media')` from React.
-  2. The modern C++ Crow API server intercepts `/api/media` and spins up the **Oracle MySQL C++ Connector** (`sql::mysql::MySQL_Driver`).
-  3. The C++ Backend queries MySQL, rips out the structured Table rows, and instantiates C++ OOP classes (`std::make_shared<Game>`).
-  4. The C++ `JsonSerializer` converts those memory objects into dynamic JSON arrays, securely streaming them back visually to the Frontend React client!
+  2. The modern C++ Crow API server intercepts `/api/media`.
+  3. **C++ As A Connector**: The server spins up the **Oracle MySQL C++ Connector** (`sql::mysql::MySQL_Driver`) and logically bonds to the DB via `driver->connect()`.
+  4. **Create Cursor for the Database**: To manipulate data, the backend generates statements (`conn->createStatement()`) acting as our cursor handle for database operations.
+  5. **Execute SQL Queries**: Methods like `stmt->executeQuery(sql)` push raw SQL over the wire to retrieve/modify our records.
+  6. The C++ Backend uses the cursor (`rs->next()`) to rip out the structured Table rows, instantiating C++ OOP classes (`std::make_shared<Game>`).
+  7. The C++ `JsonSerializer` converts those memory objects into dynamic JSON arrays, securely streaming them back visually to the Frontend React client!

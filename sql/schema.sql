@@ -119,7 +119,8 @@ BEGIN
     INTO   avg_score
     FROM   EXTERNALRATING
     WHERE  MediaID = p_MediaID;
-    RETURN IFNULL(avg_score, 0.00);
+    RETURN IFNULL(avg_score, 0.00)
+    ;
 END$$
 DELIMITER ;
 
